@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Antics — Interactive Colony Demo</title>
+<meta name="description" content="Antics is an AI camera that turns an ant farm into a story you can follow from your phone: named ants, daily colony reports, alerts and auto-edited clips. This interactive demo runs on a simulated ~200-ant colony.">
+<meta name="theme-color" content="#140e0a">
+<link rel="canonical" href="https://elijahahmad0866.github.io/antics-demo/">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Antics">
+<meta property="og:title" content="Antics — Interactive Colony Demo">
+<meta property="og:description" content="An AI camera that turns an ant farm into a story you can follow from your phone. Named ants, daily colony reports, alerts and auto-edited clips, shown on a simulated ~200-ant colony.">
+<meta property="og:url" content="https://elijahahmad0866.github.io/antics-demo/">
+<meta property="og:image" content="https://elijahahmad0866.github.io/antics-demo/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Antics app: a live camera view of an ant colony with a tagged ant named Bruno">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Antics — Interactive Colony Demo">
+<meta name="twitter:description" content="An AI camera that turns an ant farm into a story you can follow from your phone. Demo on a simulated ~200-ant colony.">
+<meta name="twitter:image" content="https://elijahahmad0866.github.io/antics-demo/og.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#140e0a;--soil:#1f1610;--panel:#2a1e15;--panel2:#352619;--line:#4a3626;--ink:#f3e8d8;--mute:#bba58a;--sand:#e8c99a;--hot:#ff5a3c;--good:#7fd18b;--watch:#ffc24a;--gold:#ffd25e}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--sand)}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.05;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,video:focus-visible{outline:3px solid var(--sand);outline-offset:2px}
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(24px,4vw,64px);align-items:center;max-width:1240px;margin:0 auto;padding:clamp(24px,4vw,56px) max(16px,4vw)}
+.intro h1{font-size:clamp(36px,5vw,58px);font-weight:800;color:var(--sand)}
+.intro p.lead{font-size:clamp(17px,1.6vw,20px);color:var(--ink);max-width:34em;margin:18px 0 0}
+.intro .note{font-size:14px;color:var(--mute);margin-top:14px;max-width:38em}
+.stats{display:flex;flex-wrap:wrap;gap:28px;margin-top:28px}
+.stats div b{display:block;font-family:Fraunces,serif;font-size:36px;color:var(--ink);line-height:1}
+.stats div span{font-size:14px;color:var(--mute)}
+/* phone */
+.phone{width:390px;max-width:100%;height:820px;border-radius:52px;background:#0c0806;padding:12px;box-shadow:0 30px 80px #000a,0 0 0 2px #3b2a1d inset;position:relative}
+.screen{height:100%;border-radius:42px;overflow:hidden;background:var(--soil);display:flex;flex-direction:column;position:relative}
+.status{height:44px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:0 26px;font-size:14px;font-weight:600}
+.notch{position:absolute;left:50%;top:10px;width:110px;height:30px;margin-left:-55px;background:#0c0806;border-radius:20px;z-index:5}
+.view{flex:1;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+.view::-webkit-scrollbar{display:none}
+.tabs{flex:none;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);background:#1a120c;padding:6px 6px 18px}
+.tabs button{background:none;border:0;padding:8px 2px;font-size:12px;font-weight:600;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:4px;min-height:44px}
+.tabs button[aria-selected=true]{color:var(--sand)}
+.tabs svg{width:22px;height:22px}
+.hdr{padding:6px 18px 10px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.hdr h2{font-size:26px}
+.hdr small{display:block;color:var(--mute);font-size:13px;font-family:Inter}
+.ring{width:56px;height:56px;flex:none;position:relative}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:17px}
+.live{position:relative;margin:0 12px;border-radius:18px;overflow:hidden;background:#000;aspect-ratio:16/9}
+.live video{width:100%;height:100%;display:block;object-fit:cover}
+.live .badge{position:absolute;left:10px;top:10px;background:var(--hot);color:#fff;font-size:11px;font-weight:700;padding:3px 8px;border-radius:6px}
+.live .tapme{position:absolute;right:10px;top:10px;background:#000a;font-size:11px;padding:3px 8px;border-radius:6px;color:#fff}
+.mk{position:absolute;transform:translate(-50%,-50%);width:44px;height:44px;border:0;background:none;padding:0}
+.mk i{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px;border-radius:50%;border:2px solid;box-shadow:0 0 0 3px #0006}
+.mk span{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);font-size:10px;font-weight:700;background:#000b;padding:1px 5px;border-radius:5px;white-space:nowrap}
+.sec{padding:14px 18px 6px;font-weight:700;font-size:15px;display:flex;justify-content:space-between;align-items:baseline}
+.sec a,.sec button{font-size:13px;font-weight:600;color:var(--sand);background:none;border:0}
+.reel{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 18px 4px;scrollbar-width:none}
+.reel::-webkit-scrollbar{display:none}
+.reel button{flex:none;width:112px;scroll-snap-align:start;border:0;padding:0;background:none;text-align:left}
+.reel img{width:112px;height:180px;object-fit:cover;border-radius:14px;display:block;border:1px solid var(--line)}
+.reel span{display:block;font-size:12px;font-weight:600;margin-top:5px;line-height:1.25}
+.day{padding:16px 18px 4px;font-size:13px;color:var(--mute);font-weight:600}
+.card{margin:8px 12px;background:var(--panel);border-radius:16px;padding:12px 14px;border-left:4px solid var(--line)}
+.card.alert{border-left-color:var(--hot)}.card.watch{border-left-color:var(--watch)}.card.good{border-left-color:var(--good)}
+.card .meta{font-size:12px;color:var(--mute);display:flex;gap:8px;align-items:center}
+.card h4{margin:3px 0 4px;font-size:15.5px;line-height:1.3}
+.card p{margin:0;font-size:14px;color:#e6d8c4;line-height:1.45}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{font-size:12px;background:var(--panel2);padding:3px 9px;border-radius:20px;color:var(--sand)}
+.watchbtn{margin-top:10px;background:var(--sand);color:#1b120b;border:0;border-radius:20px;padding:7px 14px;font-weight:700;font-size:13px;min-height:36px}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+.tag2{display:inline-flex;gap:3px}
+.antcard{display:flex;gap:12px;align-items:center;margin:8px 12px;background:var(--panel);border-radius:16px;padding:12px 14px;border:0;width:calc(100% - 24px);text-align:left}
+.antcard .av{width:48px;height:48px;border-radius:14px;background:var(--panel2);display:grid;place-items:center;flex:none}
+.antcard h4{margin:0;font-size:16px}
+.antcard p{margin:2px 0 0;font-size:13px;color:var(--mute)}
+.traits{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
+.traits span{font-size:11px;font-weight:600;background:#3b2a1d;color:var(--sand);padding:2px 8px;border-radius:10px}
+.dead{opacity:.62}
+.back{background:none;border:0;color:var(--sand);font-weight:600;padding:8px 18px;min-height:44px}
+.hero{margin:0 12px;background:var(--panel);border-radius:20px;padding:16px}
+.hero h2{font-size:30px}
+.kv{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.kv div{background:var(--panel2);border-radius:12px;padding:8px}
+.kv b{display:block;font-size:18px}.kv span{font-size:11.5px;color:var(--mute)}
+.bars div{display:grid;grid-template-columns:96px minmax(0,1fr) 34px;gap:8px;align-items:center;font-size:12.5px;margin:6px 0}
+.bars i{display:block;height:8px;border-radius:5px;background:var(--sand)}
+.bars .tr{background:#3b2a1d;border-radius:5px}
+.tl{margin:6px 12px 20px;border-left:2px solid var(--line);padding-left:14px}
+.tl div{position:relative;margin:0 0 14px}
+.tl div::before{content:"";position:absolute;left:-21px;top:5px;width:12px;height:12px;border-radius:50%;background:var(--line)}
+.tl div.alert::before{background:var(--hot)}.tl div.good::before{background:var(--good)}.tl div.watch::before{background:var(--watch)}
+.tl small{color:var(--mute);font-size:12px}.tl b{display:block;font-size:14.5px;margin:1px 0}.tl p{margin:0;font-size:13.5px;color:#e6d8c4}
+.daytabs{display:flex;gap:6px;padding:4px 12px 8px}
+.daytabs button{flex:1;border:1px solid var(--line);background:none;border-radius:12px;padding:8px 0;font-size:13px;font-weight:600;color:var(--mute);min-height:44px}
+.daytabs button[aria-pressed=true]{background:var(--sand);color:#1b120b;border-color:var(--sand)}
+.big{display:flex;align-items:center;gap:14px}
+.big .score{font-family:Fraunces,serif;font-size:64px;line-height:1}
+.diet{display:flex;height:12px;border-radius:6px;overflow:hidden;margin-top:6px}
+.cl{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:4px 12px 20px}
+.cl button{border:0;padding:0;background:none;text-align:left}
+.cl img{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:14px;display:block;border:1px solid var(--line)}
+.cl span{display:block;font-size:13px;font-weight:600;margin-top:5px}
+.cl em{font-style:normal;font-size:12px;color:var(--mute)}
+.player{position:absolute;inset:0;background:#000;z-index:20;display:none;flex-direction:column}
+.player.on{display:flex}
+.player video{flex:1;width:100%;min-height:0;object-fit:contain;background:#000}
+.player .bar{display:flex;justify-content:space-between;align-items:center;padding:10px 16px 22px;gap:10px}
+.player .bar button{background:#ffffff1f;border:0;border-radius:20px;padding:8px 14px;font-weight:600;min-height:40px}
+.player .x{position:absolute;right:14px;top:50px;z-index:2;background:#000a;border:0;border-radius:50%;width:44px;height:44px;font-size:22px}
+.toast{position:absolute;left:10px;right:10px;top:48px;z-index:15;background:#3a2a1ef2;border:1px solid #5a4230;border-radius:18px;padding:10px 12px;display:flex;gap:10px;align-items:flex-start;transform:translateY(-140%);transition:transform .45s;box-shadow:0 10px 30px #0008}
+.toast.on{transform:none}
+.toast b{font-size:13.5px;display:block}.toast span{font-size:12.5px;color:#e6d8c4}
+.appicon{width:34px;height:34px;border-radius:9px;background:var(--sand);display:grid;place-items:center;flex:none}
+/* summary */
+.band{padding:clamp(28px,4vw,64px) max(16px,4vw)}
+.wrap{max-width:1240px;margin:0 auto}
+.band h2{font-size:clamp(30px,3.6vw,44px);color:var(--sand);margin-bottom:10px}
+.band p.sub{color:var(--mute);max-width:44em;margin:0 0 26px}
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.flow div{background:var(--panel);border-radius:18px;padding:18px}
+.flow b{display:block;font-size:17px;margin-bottom:6px}
+.flow p{margin:0;font-size:15px;color:#e6d8c4}
+.flow .n{font-family:Fraunces,serif;color:var(--sand);font-size:28px;line-height:1;display:block;margin-bottom:10px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,48px)}
+.two h3{font-size:24px;margin:0 0 10px;color:var(--ink)}
+.two ul{margin:0;padding-left:20px}.two li{margin:6px 0;color:#e6d8c4}
+.soilband{background:#2a1d13}
+.vision{width:100%;border-radius:18px;display:block;background:#000;aspect-ratio:16/9}
+footer{padding:28px max(16px,4vw) 48px;color:var(--mute);font-size:14px}
+@media(max-width:900px){.top{grid-template-columns:1fr}.phone{margin:0 auto}.flow{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}}
+@media(max-width:520px){.phone{height:760px;border-radius:40px;padding:8px}.screen{border-radius:34px}.flow{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<section class="top">
+  <div class="intro">
+    <h1>Antics turns an ant farm into a story you can follow from your phone.</h1>
+    <p class="lead">A small camera watches the colony around the clock. AI tracks every ant, follows the ones you favourite by name, tells you when something is wrong, and cuts the best moments into short clips.</p>
+    <div class="stats" id="stats"></div>
+    <p class="note">Demo build. This runs on a simulated colony of about 200 ants over 4 days: the footage and every number on this page come from that simulation, and real colony footage is next. The app only reads what a simulated camera could see, the same input a real camera would give it.</p>
+  </div>
+  <div class="phone" aria-label="Antics app demo">
+    <div class="screen" id="screen">
+      <div class="notch"></div>
+      <div class="status"><span id="clock">4:26</span><span>5G ▮▮▮</span></div>
+      <div class="toast" id="toast" role="status"><div class="appicon"><svg width="20" height="20" viewBox="0 0 24 24"><ellipse cx="12" cy="7" rx="2.6" ry="2.4" fill="#1b120b"/><ellipse cx="12" cy="12" rx="2" ry="2.2" fill="#1b120b"/><ellipse cx="12" cy="18" rx="3.4" ry="3.6" fill="#1b120b"/></svg></div><div><b id="tt"></b><span id="tb"></span></div></div>
+      <div class="view" id="view"></div>
+      <nav class="tabs" role="tablist" id="tabs">
+        <button role="tab" data-t="feed" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Feed</button>
+        <button role="tab" data-t="ants"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/></svg>My ants</button>
+        <button role="tab" data-t="clips"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M10 9l5 3-5 3z" fill="currentColor"/></svg>Clips</button>
+        <button role="tab" data-t="colony"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Colony</button>
+      </nav>
+      <div class="player" id="player"><button class="x" id="px" aria-label="Close video">×</button><video id="pv" playsinline controls></video><div class="bar"><span id="ptitle"></span><button id="pnext">Next clip</button></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="band soilband">
+  <div class="wrap">
+    <h2>How it works</h2>
+    <p class="sub">Watching every frame with a big video model would cost too much to run all day. So a cheap model does the counting, and the expensive one only looks at the moments that matter.</p>
+    <div class="flow">
+      <div><span class="n">1</span><b>Camera</b><p>A 4K camera with infrared light, which ants can't see, on a thin glass nest plus an open foraging area. Paint dots or tiny tags mark the ants you favourite.</p></div>
+      <div><span class="n">2</span><b>Perception</b><p>A small detector finds every ant in every frame, reads the paint-dot code on tagged ants and labels what each one is doing: carrying food, fighting, digging, resting.</p></div>
+      <div><span class="n">3</span><b>Story engine</b><p>Patterns over hours become events: a fight, a sick ant slowing down, a queen that stopped laying, a colony that's hungry or crowded. Each one becomes a line in your feed.</p></div>
+      <div><span class="n">4</span><b>Clip editor</b><p>Flagged moments get cut into vertical clips: tracking zoom on the action, slow motion on the peak, time-lapse through the slow parts, captions and sound.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>What the camera sees</h2>
+      <p class="sub">Every box is a detection the story engine reads. Tagged ants keep their names. The stories and alerts are built from this view, not from the simulator.</p>
+      <video class="vision" id="vision" muted loop playsinline controls preload="none" poster="media/clip_vision.jpg"></video>
+    </div>
+    <div>
+      <h3>Why people would pay</h3>
+      <ul>
+        <li>Ants are only interesting when you happen to be watching. Antics watches for you and keeps the good parts.</li>
+        <li>Favourite ants with names and life stories, the way WorldBox follows its units, give people a reason to open the app every day.</li>
+        <li>Alerts catch problems early: a sick queen, a hungry colony, larvae being eaten.</li>
+        <li>Clips are made for sharing. Ant videos already draw big audiences online.</li>
+      </ul>
+      <h3 style="margin-top:26px">Honest risks</h3>
+      <ul>
+        <li>Ant keeping is a small hobby. The content may be the bigger business than the hardware.</li>
+        <li>Following one ant for weeks needs paint marks or tags; the camera alone loses identities in a crowd.</li>
+        <li>Most nests are thick soil the camera can't see into, so it needs a thin glass nest.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="band soilband">
+  <div class="wrap two">
+    <div>
+      <h3>What's in this demo</h3>
+      <ul>
+        <li>A simulated colony of about 200 ants over 4 days: foraging, a cricket hunt, a raid by a rival colony, a sick worker, a sick queen, digging a new chamber, moving the brood, eating larvae in a famine.</li>
+        <li>A perception layer with the mistakes a real camera makes: missed ants, misread tags, wrong labels.</li>
+        <li>The story engine, daily reports and the clip editor, all running on that camera feed.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Next steps</h3>
+      <ul>
+        <li>Buy a starter colony and a thin glass nest, and record real footage.</li>
+        <li>Train the ant detector on that footage and swap it in for the simulated camera.</li>
+        <li>Test with ant keepers: would they pay for the app, the camera, or both.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+<footer>Antics is a working name. Built as a demo; every ant on this page is simulated.</footer>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let D = null, tab = 'feed', antOpen = null, repDay = null, clipOrder = [], playing = null;
+function src(file){
+  return 'media/' + file;
+}
+const icon = {alert:'Alert', watch:'Keep an eye on', good:'Good news', info:'Update'};
+function ring(score, size=56){
+  const r = size/2 - 5, c = 2*Math.PI*r, col = score >= 80 ? 'var(--good)' : score >= 60 ? 'var(--watch)' : 'var(--hot)';
+  return `<div class="ring" style="width:${size}px;height:${size}px"><svg width="${size}" height="${size}"><circle cx="${size/2}" cy="${size/2}" r="${r}" stroke="#3b2a1d" stroke-width="6" fill="none"/><circle cx="${size/2}" cy="${size/2}" r="${r}" stroke="${col}" stroke-width="6" fill="none" stroke-linecap="round" stroke-dasharray="${c*score/100} ${c}" transform="rotate(-90 ${size/2} ${size/2})"/></svg><b>${score}</b></div>`;
+}
+function tagDots(t){ return `<span class="tag2"><i class="dot" style="background:${esc(t[0])}"></i><i class="dot" style="background:${esc(t[1])}"></i></span>`; }
+function card(f){
+  return `<div class="card ${esc(f.sev)}"><div class="meta">${f.ant ? tagDots(D.ants[f.ant].tag) : ''}<span>${esc(icon[f.sev])} · ${esc(f.clock)}${f.ant ? ' · ' + esc(f.ant) : ''}</span></div>
+  <h4>${esc(f.title)}</h4><p>${esc(f.body)}</p>${f.chips && f.chips.length ? `<div class="chips">${f.chips.map(c => `<span class="chip">${esc(c)}</span>`).join('')}</div>` : ''}
+  ${f.clip ? `<button class="watchbtn" data-clip="${esc(f.clip)}">Watch the clip</button>` : ''}</div>`;
+}
+function clipBy(id){ return D.clips.find(c => c.id === id); }
+function feedView(){
+  const last = D.reports[D.reports.length - 1];
+  const items = D.feed.filter(f => f.kind !== 'daily').slice().reverse();
+  const days = [...new Set(items.map(f => f.day))];
+  const reel = D.clips.filter(c => c.id.startsWith('clip_') && c.id !== 'clip_vision');
+  return `<div class="hdr"><div><h2>${esc(D.colony.name)}</h2><small>Day ${last.day} · ${esc(last.mood)} · ${last.pop} workers</small></div>${ring(last.score)}</div>
+  <div class="live" id="live"><video id="lv" muted loop playsinline autoplay></video><span class="badge">LIVE</span><span class="tapme">Tap an ant</span><div id="marks"></div></div>
+  <div class="sec">Highlights <button data-go="clips">See all</button></div>
+  <div class="reel">${reel.map(c => `<button data-clip="${esc(c.id)}"><img src="media/${esc(c.poster)}" alt=""><span>${esc(c.title)}</span></button>`).join('')}</div>
+  ${days.map(d => `<div class="day">Day ${d}${d === last.day ? ' · Today' : ''}</div>` + items.filter(f => f.day === d).map(card).join('')).join('')}
+  <div style="height:16px"></div>`;
+}
+function antsView(){
+  if (antOpen) return antDetail(antOpen);
+  return `<div class="hdr"><div><h2>My ants</h2><small>Paint-tagged ants the camera follows by name</small></div></div>
+  ${Object.values(D.ants).map(a => `<button class="antcard ${a.alive ? '' : 'dead'}" data-ant="${esc(a.name)}"><div class="av">${tagDots(a.tag)}</div><div><h4>${esc(a.name)}${a.alive ? '' : ' †'}</h4><p>${esc(a.role)} · ${esc(a.job)}</p><p style="color:var(--ink)">${esc(a.status)}</p><div class="traits">${a.traits.map(t => `<span>${esc(t)}</span>`).join('')}</div></div></button>`).join('')}
+  <div class="card"><p>Favourite more ants by marking them with a paint-dot code. The camera reads the colours and starts their story.</p></div>`;
+}
+function antDetail(n){
+  const a = D.ants[n], items = D.feed.filter(f => f.ant === n).slice().reverse();
+  const act = Object.entries(a.activity).filter(([k, v]) => v > 0.02).sort((x, y) => y[1] - x[1]).slice(0, 5);
+  return `<button class="back" data-back>‹ My ants</button>
+  <div class="hero"><div style="display:flex;justify-content:space-between;align-items:center"><div><h2>${esc(a.name)}${a.alive ? '' : ' †'}</h2><div style="color:var(--mute);font-size:14px">${esc(a.role)} · ${esc(a.job)}</div></div>${tagDots(a.tag)}</div>
+  <div class="traits">${a.traits.map(t => `<span>${esc(t)}</span>`).join('')}</div>
+  <div class="kv"><div><b>${a.distance_m} m</b><span>walked</span></div><div><b>${a.trips}</b><span>trips outside</span></div><div><b>${a.alive ? 'Alive' : 'Died'}</b><span>${esc(a.last_place || '')}</span></div></div>
+  <div class="bars" style="margin-top:12px">${act.map(([k, v]) => `<div><span>${esc(k.replace(/_/g, ' '))}</span><span class="tr"><i style="width:${Math.round(v*100)}%"></i></span><span>${Math.round(v*100)}%</span></div>`).join('')}</div></div>
+  <div class="sec">${esc(a.name)}'s story</div>
+  <div class="tl">${items.map(f => `<div class="${esc(f.sev)}"><small>Day ${f.day} · ${esc(f.clock)}</small><b>${esc(f.title)}</b><p>${esc(f.body)}</p>${f.clip ? `<button class="watchbtn" data-clip="${esc(f.clip)}">Watch</button>` : ''}</div>`).join('')}</div>`;
+}
+function clipsView(){
+  const list = D.clips.filter(c => c.id.startsWith('clip_'));
+  return `<div class="hdr"><div><h2>Clips</h2><small>Cut automatically from the camera</small></div></div>
+  <div class="cl">${list.map(c => `<button data-clip="${esc(c.id)}"><img src="media/${esc(c.poster)}" alt=""><span>${esc(c.title)}</span><em>${Math.round(c.duration)} s</em></button>`).join('')}</div>`;
+}
+function colonyView(){
+  const r = D.reports.find(x => x.day === repDay) || D.reports[D.reports.length - 1];
+  repDay = r.day;
+  const comp = Object.entries(r.components);
+  const tot = r.diet.sugar + r.diet.protein || 1;
+  const tr = D.trend.filter(p => Math.floor(p.t / 3600) + 1 <= r.day);
+  const W = 330, H = 70, maxW = Math.max(...D.trend.map(p => p.workers)), maxP = Math.max(...D.trend.map(p => p.pantry)) || 1;
+  const xs = i => i / (D.trend.length - 1) * W;
+  const line = (key, mx) => tr.map((p, i) => `${i ? 'L' : 'M'}${xs(i).toFixed(1)},${(H - 4 - p[key]/mx*(H - 10)).toFixed(1)}`).join('');
+  const evs = D.feed.filter(f => f.day === r.day && f.scope === 'colony');
+  return `<div class="hdr"><div><h2>Colony report</h2><small>One report a day, written from the camera</small></div></div>
+  <div class="daytabs">${D.reports.map(x => `<button aria-pressed="${x.day === r.day}" data-day="${x.day}">Day ${x.day}</button>`).join('')}</div>
+  <div class="hero"><div class="big"><span class="score">${r.score}</span><div><b style="font-size:18px">${esc(r.mood)}</b><div style="color:#e6d8c4;font-size:14px">${esc(r.headline)}</div></div></div>
+  <div class="bars" style="margin-top:12px">${comp.map(([k, v]) => `<div><span>${esc(k)}</span><span class="tr"><i style="width:${v}%;background:${v >= 75 ? 'var(--good)' : v >= 50 ? 'var(--watch)' : 'var(--hot)'}"></i></span><span>${v}</span></div>`).join('')}</div>
+  <div class="kv"><div><b>${r.pop}</b><span>workers</span></div><div><b>+${r.births}</b><span>born</span></div><div><b>${r.deaths}</b><span>died</span></div></div>
+  <div style="margin-top:14px;font-size:13px;color:var(--mute)">Food carried in: ${Math.round(r.diet.sugar/tot*100)}% sugar, ${Math.round(r.diet.protein/tot*100)}% protein</div>
+  <div class="diet"><span style="width:${r.diet.sugar/tot*100}%;background:var(--sand)"></span><span style="flex:1;background:#c0664a"></span></div>
+  <div style="margin-top:14px;font-size:13px;color:var(--mute)">Workers and pantry, days 1 to ${r.day}</div>
+  <svg width="100%" viewBox="0 0 ${W} ${H}" style="display:block;margin-top:4px"><path d="${line('workers', maxW)}" fill="none" stroke="var(--sand)" stroke-width="2"/><path d="${line('pantry', maxP)}" fill="none" stroke="#c0664a" stroke-width="2"/><text x="4" y="12" fill="var(--sand)" font-size="10">workers</text><text x="60" y="12" fill="#c0664a" font-size="10">pantry</text></svg></div>
+  <div class="sec">What happened</div>${evs.slice().reverse().map(card).join('')}<div style="height:16px"></div>`;
+}
+function render(){
+  const v = $('#view');
+  v.innerHTML = tab === 'feed' ? feedView() : tab === 'ants' ? antsView() : tab === 'clips' ? clipsView() : colonyView();
+  document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.t === tab));
+  if (tab === 'feed') startLive();
+}
+let liveRAF = null;
+async function startLive(){
+  const lv = $('#lv'); if (!lv) return;
+  const live = clipBy('live'); if (!live) return;
+  lv.src = await src(live.file); lv.play().catch(() => {});
+  const marks = live.marks || [];
+  const box = $('#marks');
+  box.innerHTML = Object.keys(D.ants).filter(n => D.ants[n].alive || true).map(n => `<button class="mk" data-ant="${esc(n)}" aria-label="Open ${esc(n)}"><i style="border-color:${esc(D.ants[n].tag[0])};background:${esc(D.ants[n].tag[1])}55"></i><span style="color:${esc(D.ants[n].tag[0])}">${esc(n)}</span></button>`).join('');
+  cancelAnimationFrame(liveRAF);
+  const tick = () => {
+    if (!document.body.contains(lv)) return;
+    const t = lv.currentTime; let i = marks.findIndex(m => m.t > t); if (i < 1) i = 1;
+    const a = marks[i - 1], b = marks[i] || a, f = b.t > a.t ? (t - a.t)/(b.t - a.t) : 0;
+    box.querySelectorAll('.mk').forEach(m => {
+      const n = m.dataset.ant, pa = a && a.ants[n], pb = b && b.ants[n];
+      if (!pa) { m.style.display = 'none'; return; }
+      const x = pb ? pa[0] + (pb[0] - pa[0])*f : pa[0], y = pb ? pa[1] + (pb[1] - pa[1])*f : pa[1];
+      m.style.display = ''; m.style.left = (x/1280*100) + '%'; m.style.top = (y/720*100) + '%';
+    });
+    liveRAF = requestAnimationFrame(tick);
+  };
+  tick();
+}
+async function play(id){
+  const c = clipBy(id); if (!c) return;
+  playing = id; $('#player').classList.add('on'); $('#ptitle').textContent = c.title;
+  const pv = $('#pv'); pv.poster = 'media/' + c.poster; pv.src = await src(c.file);
+  pv.play().catch(() => {});
+}
+function closePlayer(){ const pv = $('#pv'); pv.pause(); $('#player').classList.remove('on'); }
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-clip],[data-t],[data-ant],[data-back],[data-day],[data-go]');
+  if (!t) return;
+  if (t.dataset.clip) return play(t.dataset.clip);
+  if (t.dataset.t) { tab = t.dataset.t; antOpen = null; render(); $('#view').scrollTop = 0; return; }
+  if (t.dataset.go) { tab = t.dataset.go; render(); return; }
+  if (t.dataset.ant) { tab = 'ants'; antOpen = t.dataset.ant; render(); $('#view').scrollTop = 0; return; }
+  if (t.hasAttribute('data-back')) { antOpen = null; render(); return; }
+  if (t.dataset.day) { repDay = +t.dataset.day; render(); }
+});
+$('#px').onclick = closePlayer;
+$('#pnext').onclick = () => { const l = D.clips.filter(c => c.id.startsWith('clip_')); const i = l.findIndex(c => c.id === playing); play(l[(i + 1) % l.length].id); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closePlayer(); });
+function toast(f){
+  $('#tt').textContent = f.title; $('#tb').textContent = f.body.split('. ')[0] + '.';
+  $('#toast').classList.add('on'); setTimeout(() => $('#toast').classList.remove('on'), 5200);
+}
+fetch('data.json').then(r => r.json()).then(d => {
+  D = d;
+  const deaths = d.reports.reduce((s, r) => s + r.deaths, 0), births = d.reports.reduce((s, r) => s + r.births, 0);
+  $('#stats').innerHTML = [[d.reports.length, 'days watched'], [d.feed.filter(f => f.kind !== 'daily').length, 'events caught'], [d.clips.filter(c => c.id.startsWith('clip_')).length, 'clips cut'], [Object.keys(d.ants).length, 'ants followed by name']].map(([b, s]) => `<div><b>${b}</b><span>${s}</span></div>`).join('');
+  render();
+  const alert = d.feed.filter(f => f.sev === 'alert').slice(-1)[0] || d.feed[d.feed.length - 1];
+  setTimeout(() => toast(alert), 1400);
+  const vis = clipBy('clip_vision');
+  if (vis) { const ve = $('#vision'); ve.poster = 'media/' + vis.poster; ve.src = src(vis.file); }
+}).catch(() => { $('#view').innerHTML = '<div class="card"><p>The demo data did not load. Try reloading the page.</p></div>'; });
+}
+</script>
+</body>
+</html>
